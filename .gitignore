@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.openai/
+*.log
+.DS_Store
+coverage/
+design/zukicalc-source.png

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101918" />
+    <meta name="description" content="Give every budget its own space. Add sections and expenses, see what's left, and keep everything saved on your device. ZukiCalc works offline." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>ZukiCalc — Your budget, clearly</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to budgets</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./" aria-label="ZukiCalc home">
+          <img src="./icons/logo.png" width="44" height="44" alt="" />
+          <span>Zuki<span class="brand-light">Calc</span></span>
+        </a>
+        <span class="topbar-caption">A little clarity. A lot less guessing.</span>
+        <div class="header-actions">
+          <button class="button button-quiet install-button" id="install-button" type="button"><span data-icon="download"></span><span>Install app</span></button>
+          <button class="icon-button" id="theme-button" type="button" aria-label="Switch theme" title="Switch theme"><span data-icon="sun"></span></button>
+          <button class="icon-button" id="settings-button" type="button" aria-label="Budget settings" title="Budget settings"><span data-icon="settings"></span></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="workspace">
+      <div id="notice" class="notice" hidden role="status"></div>
+      <section class="intro" aria-labelledby="budget-title">
+        <div>
+          <p class="eyebrow">MAKE A PLAN. KEEP THE CHANGE.</p>
+          <div class="title-row"><h1 id="budget-title">My budget</h1><button class="icon-button edit-title" id="edit-title" type="button" aria-label="Rename budget" title="Rename budget"><span data-icon="pencil"></span></button></div>
+          <p class="intro-description">A space for every budget. A clear view of what’s left.</p>
+        </div>
+        <div class="save-status" id="save-status"><span class="status-dot"></span><span id="save-text">Saved on this device</span></div>
+      </section>
+
+      <div class="workspace-toolbar">
+        <div class="section-heading"><h2>Your sections</h2><span class="count-badge" id="section-count">0</span></div>
+        <div class="toolbar-actions">
+          <button class="button button-quiet" id="import-button" type="button"><span data-icon="upload"></span><span>Import</span></button>
+          <button class="button button-quiet" id="export-button" type="button"><span data-icon="download"></span><span>Backup</span></button>
+          <button class="button button-primary" id="add-section" type="button"><span data-icon="plus"></span><span>Add section</span></button>
+        </div>
+      </div>
+
+      <section id="sections" class="sections-grid" aria-label="Budget sections"></section>
+      <section id="empty-state" class="empty-state" hidden>
+        <div class="empty-illustration" aria-hidden="true"><div class="empty-card back"></div><div class="empty-card front"><span data-icon="wallet"></span><i></i><b></b><em>＋</em></div></div>
+        <p class="eyebrow">YOUR FRESH START</p>
+        <h2>Big plans start with one section.</h2>
+        <p>A paycheck, a trip, or this month’s bills.<br />Set an amount, add expenses, and let us do the math.</p>
+        <button class="button button-primary" id="first-section" type="button"><span data-icon="plus"></span>Create your first section</button>
+        <button class="text-button" id="try-demo" type="button">Take a look with an example budget</button>
+      </section>
+
+      <section id="total-panel" class="total-panel" aria-labelledby="total-label">
+        <div class="total-copy"><span class="total-icon" data-icon="sparkles"></span><div><h2 id="total-label">Total leftover</h2><p id="total-description">What’s left across all your sections.</p></div></div>
+        <div class="total-value-wrap"><output id="total-leftover" class="total-value">₱0.00</output><span class="total-caption" id="total-caption">Ready when you are</span></div>
+      </section>
+
+      <footer class="workspace-footer"><p><span data-icon="shield"></span>Your numbers stay on this device. Keep a backup to take them with you.</p><a href="https://github.com/zukito1411/ZukiCalc" target="_blank" rel="noopener noreferrer">Made by Zuki<span data-icon="github"></span></a></footer>
+    </main>
+    <input type="file" id="import-file" accept="application/json,.json" hidden />
+    <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><div class="no-script">ZukiCalc needs JavaScript to calculate and save your budgets. Enable JavaScript, then reload this page.</div></noscript>
+  </body>
+</html>
