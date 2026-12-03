@@ -28,7 +28,7 @@ ZukiCalc is an installable, offline-capable personal budget calculator for Andro
 
 For Android, use **Install app** or Chrome's menu → **Install app / Add to Home screen**. Desktop Chrome and Edge offer an install option in the address bar or browser menu. The app needs one successful online visit before its offline assets are available.
 
-Use **Backup** to save a JSON file. Use **Import** to restore it on another device or add its sections to the current budget. Keep a backup before clearing browser data. There is no account or automatic cross-device sync. A browser profile, another browser, and an installed app on another device can have separate data.
+Use **Backup** to save a separate backup snapshot on this browser and inspect its section/expense counts, then choose **Save JSON file** or **Copy JSON** for an external copy. The export uses the latest edited values. Browser downloads may require confirmation; verify the JSON exists in Downloads. Use **Import** to restore the saved device backup or choose a JSON file on another device, then replace the budget or add its sections. Keep a backup before clearing browser data. There is no account or automatic cross-device sync. A browser profile, another browser, and an installed app on another device can have separate data.
 
 ### Choose a theme
 
@@ -82,4 +82,4 @@ The build uses relative paths so the app works under `/ZukiCalc/` and generates 
 | `scripts/build.mjs` | Dependency-free production packaging |
 | `.github/workflows/deploy-pages.yml` | Main-branch build and Pages deployment |
 
-The logo follows the ZukiBox and ZukiMix angular ZUKI cube identity, with a calculator badge for ZukiCalc.
+The logo follows the ZukiBox and ZukiMix angular ZUKI cube identity, with a calculator badge for ZukiCalc, now on a slate-gray background across the header, favicon, and PWA icons.

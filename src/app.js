@@ -1,6 +1,7 @@
 import {createId, parseMoney, formatMoney, createSection, createItem, getSectionTotals, getBudgetTotals, createEmptyBudget, createDemoBudget, validateBudget, serialiseBudget, parseBudgetBackup} from './budget.js';
 
 const STORAGE_KEY = 'zukicalc.budget.v1';
+const BACKUP_KEY = 'zukicalc.backup.v1';
 const appearance = window.ZukiCalcAppearance;
 const $ = (selector, context = document) => context.querySelector(selector);
 const iconPaths = {
@@ -194,14 +195,60 @@ function addSectionDialog() {
 }
 function downloadFile(content,name,type='application/json'){
   const url=URL.createObjectURL(new Blob([content],{type}));
-  const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);
+  try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 }
+function readSavedBackup(){
+  try{const text=localStorage.getItem(BACKUP_KEY);return text?parseBudgetBackup(text):null;}catch{return null;}
+}
+function chooseBackupFile(){$('#import-file').value='';$('#import-file').click();}
 function exportBackup(){
   if(pendingAmounts())return;
-  const name=(budget.title || 'budget').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,50);
-  try{downloadFile(serialiseBudget(budget),`ZukiCalc-${name}-${new Date().toISOString().slice(0,10)}.json`);toast('Backup downloaded. Import it on any device.');}catch(error){toast(error.message);}
+  try{
+    // Capture the current live state, not a potentially stale debounced localStorage save.
+    const payload=serialiseBudget(budget);
+    const snapshot=parseBudgetBackup(payload);
+    const count=snapshot.sections.length;
+    const expenses=snapshot.sections.reduce((n,section)=>n+section.items.length,0);
+    const name=(snapshot.title || 'budget').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,50);
+    const filename=`ZukiCalc-${name}-${new Date().toISOString().slice(0,10)}.json`;
+    saveNow();
+    let savedHere=false;
+    try{localStorage.setItem(BACKUP_KEY,payload);savedHere=true;}catch{}
+    const status=savedHere
+      ? 'A separate backup copy is saved in this browser. Download or copy the JSON to keep it outside this device.'
+      : 'Your browser did not allow a device backup. Download or copy the JSON now to keep it safe.';
+    const dialog=makeDialog('Back up your budget',
+      `<p class="dialog-description"><strong>${escapeHtml(snapshot.title||'My budget')}</strong>: ${count} ${count===1?'section':'sections'}, ${expenses} ${expenses===1?'expense':'expenses'}. Your current entries are included.</p><p class="field-hint" role="status">${status}</p><label class="form-field"><span>Backup JSON — can also be selected and copied manually</span><textarea id="backup-json" class="backup-json" readonly spellcheck="false"></textarea></label><p class="field-hint">Browser backups disappear if site data is cleared. A downloaded JSON file can be imported later on any device.</p>`,
+      '<button type="button" class="button button-outline" id="backup-copy">Copy JSON</button><button type="button" class="button button-primary" id="backup-download">Save JSON file</button>');
+    $('#backup-json',dialog).value=payload;
+    $('#backup-download',dialog).onclick=()=>{
+      try{downloadFile(payload,filename);toast('Download requested. Check your Downloads folder for the JSON file.');}
+      catch(error){toast(`Download failed: ${error.message}. Use Copy JSON instead.`);}
+    };
+    $('#backup-copy',dialog).onclick=async()=>{
+      try{
+        if(!navigator.clipboard?.writeText)throw new Error('Clipboard permission unavailable');
+        await navigator.clipboard.writeText(payload);
+        toast('Complete backup copied. Save this text somewhere safe.');
+      }catch{
+        const field=$('#backup-json',dialog);field.focus();field.select();
+        toast('Copy not permitted. The entire JSON is selected for manual copying.');
+      }
+    };
+  }catch(error){toast(`Backup failed: ${error.message}`);}
 }
-function requestImport(){if(pendingAmounts())return;$('#import-file').value='';$('#import-file').click();}
+function requestImport(){
+  if(pendingAmounts())return;
+  const saved=readSavedBackup();
+  if(!saved){chooseBackupFile();return;}
+  const count=saved.sections.length;
+  const dialog=makeDialog('Restore a budget',
+    `<p class="dialog-description">Restore a saved backup from this device, or choose an exported JSON file. Your device backup contains <strong>${escapeHtml(saved.title||'My budget')}</strong> with ${count} ${count===1?'section':'sections'}.</p>`,
+    '<button class="button button-outline" type="button" id="import-file-choice">Choose JSON file</button><button class="button button-primary" type="button" id="import-device-choice">Device backup</button>');
+  $('#import-file-choice',dialog).onclick=()=>{dialog.close();chooseBackupFile();};
+  $('#import-device-choice',dialog).onclick=()=>{dialog.close();offerImport(saved);};
+}
 function offerImport(imported) {
   const count=imported.sections.length;
   const dialog=makeDialog('Import your budget',`<p class="dialog-description"><strong>${escapeHtml(imported.title || 'Imported budget')}</strong> contains ${count} ${count===1?'section':'sections'} in ${escapeHtml(imported.currency)}. Choose how to bring it into this device.</p><p class="field-hint">Replacing changes this device’s current budget. Download a backup first if you want to keep it.</p>`,`<button type="button" class="button button-outline" id="merge-import" ${imported.currency!==budget.currency?'disabled':''}>Add sections</button><button type="button" class="button button-primary" id="replace-import">Replace budget</button>`);
