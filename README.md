@@ -15,7 +15,7 @@ ZukiCalc is an installable, offline-capable personal budget calculator for Andro
 - Exact cent-based calculations and clear overspending indicators.
 - Automatic saving on the current device, including offline use.
 - JSON backups with replace or merge import, validation, and recovery handling.
-- Light and dark themes, responsive layouts, keyboard navigation, and accessible controls.
+- A visual theme picker with 11 choices, responsive layouts, keyboard navigation, and accessible controls.
 - Philippine peso by default, plus USD, EUR, GBP, JPY, SGD, and AED display options. Changing currency changes the label only; it does not convert values.
 - Android home-screen installation, maskable icons, and an update prompt that keeps saved budgets.
 
@@ -29,6 +29,10 @@ ZukiCalc is an installable, offline-capable personal budget calculator for Andro
 For Android, use **Install app** or Chrome's menu → **Install app / Add to Home screen**. Desktop Chrome and Edge offer an install option in the address bar or browser menu. The app needs one successful online visit before its offline assets are available.
 
 Use **Backup** to save a JSON file. Use **Import** to restore it on another device or add its sections to the current budget. Keep a backup before clearing browser data. There is no account or automatic cross-device sync. A browser profile, another browser, and an installed app on another device can have separate data.
+
+### Choose a theme
+
+Select the palette icon in the header to open **Switch theme**. Choose a preview card to apply the look immediately: Automatic, Light, Dark, Corporate Blue, Forest Green, Royal Purple, Ocean Teal, Rose Gold, Sunset Amber, Midnight Blue, or Graphite. **Automatic** follows your device's light/dark setting, including changes while the app is open. Your selection is saved on this device and shared between tabs of this app. Existing Light and Dark preferences are preserved. Themes are also available offline after an online update.
 
 ## Privacy and data
 
@@ -70,7 +74,8 @@ The build uses relative paths so the app works under `/ZukiCalc/` and generates 
 | --- | --- |
 | `src/budget.js` | Calculation, validation, and backup data model |
 | `src/app.js` | UI, local saving, imports, installation, and update flow |
-| `src/styles.css` | Responsive light and dark appearance |
+| `src/themes.js` | Saved appearance, system preference, and browser theme color |
+| `src/styles.css` | Responsive layouts, theme palettes, and preview cards |
 | `public/manifest.webmanifest` | Installable app identity |
 | `public/sw.js` | Service-worker source template |
 | `public/icons/` | ZukiCalc brand and device icons |

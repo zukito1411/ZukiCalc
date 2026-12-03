@@ -1,7 +1,7 @@
 import {createId, parseMoney, formatMoney, createSection, createItem, getSectionTotals, getBudgetTotals, createEmptyBudget, createDemoBudget, validateBudget, serialiseBudget, parseBudgetBackup} from './budget.js';
 
 const STORAGE_KEY = 'zukicalc.budget.v1';
-const THEME_KEY = 'zukicalc.theme';
+const appearance = window.ZukiCalcAppearance;
 const $ = (selector, context = document) => context.querySelector(selector);
 const iconPaths = {
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -20,6 +20,7 @@ const iconPaths = {
   settings: '<path d="m9 3-.5 3L6 7 3.4 6 1.9 9l2 2v2l-2 2 1.5 3L6 17l2.5 1 .5 3h6l.5-3 2.5-1 2.6 1 1.5-3-2-2v-2l2-2-1.5-3L18 7l-2.5-1L15 3z"/><circle cx="12" cy="12" r="3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/>',
   moon: '<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 2-4c-.6-.8 0-2 1-2h2a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7" cy="11" r=".7"/><circle cx="9" cy="7" r=".7"/><circle cx="14" cy="7" r=".7"/><circle cx="17" cy="10" r=".7"/>',
   shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
   sparkles: '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM20 2v4M18 4h4"/>',
   github: '<path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-3c3 0 6-1 6-5a4 4 0 0 0-1-3 4 4 0 0 0 0-4s-1 0-3 1a12 12 0 0 0-8 0C6 3 5 3 5 3a4 4 0 0 0 0 4 4 4 0 0 0-1 3c0 4 3 5 6 5a3.5 3.5 0 0 0-1 3v4"/>',
@@ -97,11 +98,12 @@ function showNotice(message, action, handler, warning=false) {
   element.hidden=false;
 }
 function hideNotice(){ $('#notice').hidden=true; }
-function makeDialog(title,body,actions='') {
+function makeDialog(title,body,actions='',dialogClass='') {
   closeMenus();
   const dialog=$('#app-dialog');
   if(dialog.open)dialog.close();
-  dialog.innerHTML=`<div class="dialog-body"><div class="dialog-heading"><h2 id="dialog-title">${escapeHtml(title)}</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close dialog">${svg('close')}</button></div>${body}<div class="dialog-actions">${actions}</div></div>`;
+  dialog.className=`app-dialog${dialogClass?` ${dialogClass}`:''}`;
+  dialog.innerHTML=`<div class="dialog-body"><div class="dialog-heading"><h2 id="dialog-title">${escapeHtml(title)}</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close dialog">${svg('close')}</button></div>${body}${actions?`<div class="dialog-actions">${actions}</div>`:''}</div>`;
   $('[data-close-dialog]',dialog).addEventListener('click',()=>dialog.close());
   dialog.querySelectorAll('[data-cancel]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
   dialog.showModal();
@@ -219,11 +221,32 @@ function settingsDialog(focusTitle=false) {
   $('#clear-budget',dialog).onclick=()=>confirmAction('Clear this budget?','This removes all sections from this device. Export a backup first if you want to keep them.','Clear budget',()=>{budget=createEmptyBudget();invalidInputs.clear();render();saveNow();toast('Ready for a fresh start.');});
   if(focusTitle){$('#settings-title',dialog).focus();$('#settings-title',dialog).select();}
 }
-function setTheme(theme){
-  document.documentElement.dataset.theme=theme;
-  $('#theme-button').innerHTML=svg(theme==='dark'?'sun':'moon');
-  $('#theme-button').setAttribute('aria-label',`Switch to ${theme==='dark'?'light':'dark'} mode`);
-  try{localStorage.setItem(THEME_KEY,theme);}catch{}
+function themePreview(id) {
+  const previewWindow = extraClass => `<span class="preview-window ${extraClass}"><span class="preview-topbar"><i></i><i></i><i></i></span><span class="preview-content"><span class="preview-budget"><i></i><b></b><em></em></span><span class="preview-budget"><i></i><b></b><em></em></span></span><span class="preview-total"></span></span>`;
+  return `<span class="theme-preview" data-preview-theme="${id}" aria-hidden="true">${id==='automatic'?previewWindow('preview-light')+previewWindow('preview-dark'):previewWindow('')}</span>`;
+}
+function syncThemePicker() {
+  const preference=appearance.getPreference();
+  const selected=appearance.options.find(option=>option.id===preference);
+  $('#theme-button').title=`Switch theme · ${selected.name}`;
+  document.querySelectorAll('.theme-radio').forEach(input=>{input.checked=input.value===preference;});
+  const note=$('#theme-note');
+  if(note)note.textContent=preference==='automatic'
+    ? `Automatic follows your device’s appearance. Currently ${appearance.getResolvedTheme()}.`
+    : `${selected.name} is applied to your workspace.`;
+}
+function themeDialog() {
+  const preference=appearance.getPreference();
+  const cards=appearance.options.map(option=>`<label class="theme-option"><input class="theme-radio" type="radio" name="appearance" value="${option.id}" ${preference===option.id?'checked':''} /><span class="theme-card">${themePreview(option.id)}<span class="theme-card-footer"><span class="theme-name">${option.name}</span><span class="theme-check" aria-hidden="true"></span></span></span></label>`).join('');
+  const dialog=makeDialog('Switch theme',`<p class="dialog-description">Make this space yours. Pick a look to apply it instantly.</p><fieldset class="theme-options"><legend class="sr-only">Choose an appearance</legend>${cards}</fieldset><p class="theme-dialog-note" id="theme-note" role="status" aria-live="polite"></p>`,'','theme-dialog');
+  dialog.querySelectorAll('.theme-radio').forEach(input=>input.addEventListener('change',()=>{
+    if(!input.checked)return;
+    if(!appearance.setPreference(input.value))$('#theme-note').textContent='Theme applied for now. This browser couldn’t save your choice.';
+  }));
+  syncThemePicker();
+  const selected=$('.theme-radio:checked',dialog);
+  selected?.focus({preventScroll:true});
+  selected?.closest('.theme-option').scrollIntoView({block:'nearest',behavior:'instant'});
 }
 function installHelp() {
   if(pendingInstall){const prompt=pendingInstall;pendingInstall=null;prompt.prompt();prompt.userChoice.then(result=>{if(result.outcome==='accepted')toast('ZukiCalc is ready for your home screen.');}).catch(()=>{});return;}
@@ -312,7 +335,8 @@ $('#import-file').onchange=async event=>{
   if(file.size>10_000_000){toast('Choose a backup smaller than 10 MB.');return;}
   try{offerImport(parseBudgetBackup(await file.text()));}catch(error){toast(error.message);}
 };
-$('#theme-button').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('#theme-button').onclick=themeDialog;
+window.addEventListener('zukicalc:themechange',syncThemePicker);
 $('#install-button').onclick=installHelp;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstall=event;});
 window.addEventListener('appinstalled',()=>{$('#install-button').hidden=true;pendingInstall=null;});
@@ -325,9 +349,7 @@ window.addEventListener('storage',event=>{
   try{externalBudget=parseBudgetBackup(event.newValue);clearTimeout(saveTimer);storageBlocked=true;showNotice('Your budget changed in another tab. Load the latest copy before making more changes.','Load latest',()=>{budget=externalBudget;externalBudget=null;invalidInputs.clear();storageBlocked=false;render();hideNotice();updateSaveStatus('Saved on this device');});updateSaveStatus('A newer copy is available',true);}catch{}
 });
 
-let theme='light';
-try{theme=localStorage.getItem(THEME_KEY)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}
-hydrateIcons();setTheme(theme==='dark'?'dark':'light');render();
+hydrateIcons();syncThemePicker();render();
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install-button').hidden=true;
 if(storageBlocked){
   updateSaveStatus('Storage needs attention',true);

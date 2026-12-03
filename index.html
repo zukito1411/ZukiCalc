@@ -11,6 +11,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <script src="./src/themes.js"></script>
     <link rel="stylesheet" href="./src/styles.css" />
     <script type="module" src="./src/app.js"></script>
   </head>
@@ -25,7 +26,7 @@
         <span class="topbar-caption">A little clarity. A lot less guessing.</span>
         <div class="header-actions">
           <button class="button button-quiet install-button" id="install-button" type="button" aria-label="Install app" title="Install app"><span data-icon="download"></span><span>Install app</span></button>
-          <button class="icon-button" id="theme-button" type="button" aria-label="Switch theme" title="Switch theme"><span data-icon="sun"></span></button>
+          <button class="icon-button" id="theme-button" type="button" aria-label="Switch theme" title="Switch theme" aria-haspopup="dialog" aria-controls="app-dialog"><span data-icon="palette"></span></button>
           <button class="icon-button" id="settings-button" type="button" aria-label="Budget settings" title="Budget settings"><span data-icon="settings"></span></button>
         </div>
       </div>
